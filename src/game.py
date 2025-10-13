@@ -4,6 +4,7 @@ from const import *
 from board import Board
 from dragger import Dragger
 from piece import King
+from ai import AI
 
 class Game:
 
@@ -14,6 +15,7 @@ class Game:
         self.last_move = None
         self.next_player = 'white'  # Track whose turn it is
         self.hovered_sqr = None
+        self.ai = AI(level=3)  # AI with depth 3
         
         # Load sounds
         pygame.mixer.init()
@@ -121,4 +123,29 @@ class Game:
                     for move in piece.moves:
                         if move.final.row == king_pos[0] and move.final.col == king_pos[1]:
                             return True
+        return False
+    
+    def ai_move(self):
+        """Make an AI move for black pieces"""
+        if self.next_player == 'black':
+            best_move = self.ai.get_best_move(self.board)
+            if best_move:
+                piece, move, row, col = best_move
+                
+                # Check if capturing
+                captured = self.board.squares[move.final.row][move.final.col].has_piece()
+                
+                # Make the AI move
+                self.board.move_piece(piece, move)
+                
+                # Set last move for highlighting
+                self.last_move = move
+                
+                # Switch turns back to white
+                self.next_turn()
+                
+                # Play sound
+                self.play_sound(captured)
+                
+                return True
         return False

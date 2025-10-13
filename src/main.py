@@ -1,5 +1,7 @@
 import pygame
 import sys
+import threading
+import time
 
 from const import *
 from game import Game
@@ -21,6 +23,12 @@ class Main:
         dragger = self.game.dragger
 
         while True:
+            # Handle AI moves
+            if game.next_player == 'black':
+                # Small delay for AI move to be visible
+                time.sleep(0.5)
+                game.ai_move()
+            
             game.show_bg(screen)
             game.show_moves(screen)
             game.show_pieces(screen)
