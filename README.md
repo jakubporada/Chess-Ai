@@ -16,7 +16,7 @@ A fully functional chess game built in Python using Pygame, featuring a minimax-
 
 1. **Clone the repository**:
    ```bash
-   git clone https://github.com/yourusername/chess-bot.git
+   git clone https://github.com/jakubporada/Chess-Ai.git
    cd chess-bot
 
   ## Acknowledgements
