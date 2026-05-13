@@ -1,9 +1,9 @@
 import pygame
 import sys
-import time
-
 from const import *
 from game import Game
+from square import Square
+from move import Move
 
 class Main:
 
@@ -16,81 +16,58 @@ class Main:
 
     def mainloop(self):
         
-        screen = self.screen
-        game = self.game
-        board = self.game.board
-        dragger = self.game.dragger
-
         while True:
-            if game.next_player == 'black':
-                time.sleep(0.5)
-                game.ai_move()
-            
-            game.show_bg(screen)
-            game.show_moves(screen)
-            game.show_pieces(screen)
+            self.game.show_bg(self.screen)
+            self.game.show_pieces(self.screen)
+            self.game.show_moves(self.screen)
 
-            if dragger.dragging:
-                dragger.update_blit(screen)
+            if self.game.dragger.dragging:
+                self.game.dragger.update_blit(self.screen)
 
             for event in pygame.event.get():
-
-                if event.type == pygame.MOUSEBUTTONDOWN:
-                    dragger.update_mouse(event.pos)
-
-                    clicked_row = dragger.mouseY // SQSIZE
-                    clicked_col = dragger.mouseX // SQSIZE
-
-                    if board.squares[clicked_row][clicked_col].has_piece():
-                        piece = board.squares[clicked_row][clicked_col].piece
-
-                        if piece.color == game.next_player:
-                            board.calc_moves(piece, clicked_row, clicked_col)
-                            dragger.save_initial(event.pos)
-                            dragger.drag_piece(piece)
-                            game.show_bg(screen)
-                            game.show_moves(screen)
-                            game.show_pieces(screen)
-
-                elif event.type == pygame.MOUSEMOTION:
-                    if dragger.dragging:
-                        dragger.update_mouse(event.pos)
-                        game.show_bg(screen)
-                        game.show_moves(screen)
-                        game.show_pieces(screen)
-                        dragger.update_blit(screen)
-
-                elif event.type == pygame.MOUSEBUTTONUP:
-                    if dragger.dragging:
-                        released_row = dragger.mouseY // SQSIZE
-                        released_col = dragger.mouseX // SQSIZE
-                        piece = dragger.piece
-                        for move in piece.moves:
-                            if move.final.row == released_row and move.final.col == released_col:
-                                captured = board.squares[released_row][released_col].has_piece()
-
-                                board.move_piece(piece, move)
-
-                                game.last_move = move
-
-                                game.next_turn()
-
-                                game.play_sound(captured)
-                                break
-                        piece.moves = []
-                    dragger.undrag_piece()
-
-                elif event.type == pygame.KEYDOWN:
-                    if event.key == pygame.K_t:
-                        game.change_theme()
-
-                elif event.type == pygame.QUIT:
+                if event.type == pygame.QUIT:
                     pygame.quit()
                     sys.exit()
-            
 
-        
+                if event.type == pygame.MOUSEBUTTONDOWN:
+                    pos = event.pos
+                    col = pos[0] // SQSIZE
+                    row = pos[1] // SQSIZE
+                    
+                    piece = self.game.board.squares[row][col].piece
+                    if self.game.next_player == 'white' and piece and piece.color == 'white':
+                        self.game.board.calc_moves(piece, row, col)
+                        self.game.dragger.drag_piece(piece)
+                        self.game.dragger.save_initial(pos)
 
+                if event.type == pygame.MOUSEBUTTONUP:
+                    if self.game.dragger.dragging:
+                        pos = event.pos
+                        col = pos[0] // SQSIZE
+                        row = pos[1] // SQSIZE
+                        
+                        if Square.in_range(row, col):
+                            initial = Square(self.game.dragger.initial_row, self.game.dragger.initial_col)
+                            final = Square(row, col)
+                            move = Move(initial, final)
+                            
+                            for legal_move in self.game.dragger.piece.moves:
+                                if legal_move.initial.row == initial.row and legal_move.initial.col == initial.col and \
+                                   legal_move.final.row == final.row and legal_move.final.col == final.col:
+                                    captured = self.game.board.squares[row][col].has_piece()
+                                    self.game.board.move_piece(self.game.dragger.piece, legal_move)
+                                    self.game.last_move = legal_move
+                                    self.game.next_turn()
+                                    self.game.play_sound(captured)
+                                    break
+                        
+                        self.game.dragger.undrag_piece()
+
+                if event.type == pygame.MOUSEMOTION:
+                    self.game.dragger.update_mouse(event.pos)
+
+            if self.game.next_player == 'black':
+                self.game.ai_move()
 
             pygame.display.update()
 
