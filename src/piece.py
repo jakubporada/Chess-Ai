@@ -1,5 +1,8 @@
 import os
 
+
+BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+
 class Piece:
 
     def __init__(self , name, color, value, texture=None, texture_rect=None):
@@ -13,9 +16,13 @@ class Piece:
         self.texture_rect = texture_rect
 
     def set_texture(self, size=80):
-            self.texture = os.path.join(
-                f'assets/images/imgs-{size}px/{self.color}_{self.name}.png'
-            )
+        self.texture = os.path.join(
+            BASE_DIR,
+            'assets',
+            'images',
+            f'imgs-{size}px',
+            f'{self.color}_{self.name}.png',
+        )
 
     def add_moves(self, move):
         self.moves.append(move)
